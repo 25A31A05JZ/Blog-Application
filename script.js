@@ -1,0 +1,134 @@
+const registerForm = document.querySelector("#registerForm");
+
+if (registerForm) {
+    registerForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const name = document.querySelector("#regName").value;
+        const email = document.querySelector("#regEmail").value;
+        const password = document.querySelector("#regPassword").value;
+
+        try {
+            const response = await fetch("http://localhost:5000/api/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ name, email, password })
+            });
+
+            const result = await response.json();
+            alert(result.message);
+
+            if (response.ok) {
+                window.location.href = "login.html";
+            }
+        } catch (error) {
+            alert("Backend connection Sfailed!");
+        }
+    });
+}
+
+const loginForm = document.querySelector("#loginForm");
+
+if (loginForm) {
+    loginForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const email = document.querySelector("#loginEmail").value;
+        const password = document.querySelector("#loginPassword").value;
+
+        try {
+            console.log("Login button clicked");
+            const response = await fetch("http://localhost:5000/api/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ email, password })
+            });
+
+            const result = await response.json();
+            alert(result.message);
+
+            if (response.ok) {
+                localStorage.setItem("userName", result.name);
+                window.location.href = "dashboard.html";
+            }
+        } catch (error) {
+            alert("Backend connection failed!");
+        }
+    });
+}
+const blogForm = document.querySelector("#blogForm");
+
+if (blogForm) {
+    blogForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const title = document.querySelector("#blogTitle").value;
+        const content = document.querySelector("#blogContent").value;
+        const author = localStorage.getItem("userName") || "Guest";
+
+        try {
+            const response = await fetch("http://localhost:5000/api/blogs", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ title, content, author })
+            });
+
+            const result = await response.json();
+            alert(result.message);
+
+            if (response.ok) {
+                window.location.href = "dashboard.html";
+            }
+        } catch (error) {
+            alert("Backend connection failed!");
+        }
+    });
+}
+const blogList = document.getElementById("blogList");
+
+if (blogList) {
+    async function loadBlogs() {
+        try {
+            const response = await fetch("http://localhost:5000/api/blogs");
+            const result = await response.json();
+
+            blogList.innerHTML = "";
+
+            if (result.blogs.length === 0) {
+                blogList.textContent = "No blogs published yet.";
+                return;
+            }
+
+            result.blogs.forEach(function(blog) {
+                const card = document.createElement("div");
+                card.className = "dashboard-card";
+
+                const title = document.createElement("h3");
+                title.textContent = blog.title;
+
+                const content = document.createElement("p");
+                content.textContent = blog.content;
+
+                const author = document.createElement("small");
+                author.textContent = "By " + blog.author;
+
+                card.appendChild(title);
+                card.appendChild(content);
+                card.appendChild(author);
+
+                blogList.appendChild(card);
+            });
+
+        } catch (error) {
+            blogList.textContent = "Unable to load blogs. Please check the server.";
+        }
+    }
+
+    loadBlogs();
+}
