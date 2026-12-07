@@ -8,7 +8,7 @@ const User = require("./User");
 const Blog = require("./Blog");
 
 const app = express();
-const PORT = 5000;
+const PORT = 5001;
 
 // Middleware
 app.use(cors());
@@ -162,7 +162,59 @@ app.get("/api/blogs/:id", async (req, res) => {
         });
     }
 });
+console.log("UPDATE ROUTE LOADED");
+// Update Blog
+app.put("/api/blogs/:id", async (req, res) => {
+    try {
+        const { title, content } = req.body;
 
+        const updatedBlog = await Blog.findByIdAndUpdate(
+            req.params.id,
+            { title, content },
+            { new: true, runValidators: true }
+        );
+
+        if (!updatedBlog) {
+            return res.status(404).json({
+                message: "Blog not found"
+            });
+        }
+
+        res.json({
+            message: "Blog updated successfully!",
+            blog: updatedBlog
+        });
+
+    } catch (error) {
+        console.error("Update Blog Error:", error);
+        res.status(400).json({
+            message: "Blog update failed"
+        });
+    }
+});
+// Delete Blog
+app.delete("/api/blogs/:id", async (req, res) => {
+    try {
+        const deletedBlog = await Blog.findByIdAndDelete(req.params.id);
+
+        if (!deletedBlog) {
+            return res.status(404).json({
+                message: "Blog not found"
+            });
+        }
+
+        res.json({
+            message: "Blog deleted successfully!",
+            blog: deletedBlog
+        });
+
+    } catch (error) {
+        console.error("Delete Blog Error:", error);
+        res.status(400).json({
+            message: "Blog deletion failed"
+        });
+    }
+});
 // Start Server
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);

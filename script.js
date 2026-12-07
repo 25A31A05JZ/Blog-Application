@@ -95,12 +95,12 @@ const blogList = document.getElementById("blogList");
 if (blogList) {
     async function loadBlogs() {
         try {
-            const response = await fetch("http://localhost:5000/api/blogs");
+            const response = await fetch("http://localhost:5001/api/blogs");
             const result = await response.json();
 
             blogList.innerHTML = "";
 
-            if (result.blogs.length === 0) {
+            if (!result.blogs || result.blogs.length === 0) {
                 blogList.textContent = "No blogs published yet.";
                 return;
             }
@@ -118,9 +118,56 @@ if (blogList) {
                 const author = document.createElement("small");
                 author.textContent = "By " + blog.author;
 
+                const editBtn = document.createElement("button");
+                editBtn.textContent = "Edit";
+                editBtn.className = "btn";
+
+                editBtn.onclick = async function() {
+                    const newTitle = prompt("Enter new blog title:", blog.title);
+                    if (newTitle === null || !newTitle.trim()) return;
+
+                    const newContent = prompt("Enter new blog content:", blog.content);
+                    if (newContent === null || !newContent.trim()) return;
+
+                    const response = await fetch(
+                        `http://localhost:5001/api/blogs/${blog._id}`,
+                        {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                title: newTitle,
+                                content: newContent
+                            })
+                        }
+                    );
+
+                    const result = await response.json();
+                    alert(result.message);
+                    loadBlogs();
+                };
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.textContent = "Delete";
+                deleteBtn.className = "btn";
+
+                deleteBtn.onclick = async function() {
+                    if (!confirm("Are you sure you want to delete this blog?")) return;
+
+                    const response = await fetch(
+                        `http://localhost:5001/api/blogs/${blog._id}`,
+                        { method: "DELETE" }
+                    );
+
+                    const result = await response.json();
+                    alert(result.message);
+                    loadBlogs();
+                };
+
                 card.appendChild(title);
                 card.appendChild(content);
                 card.appendChild(author);
+                card.appendChild(editBtn);
+                card.appendChild(deleteBtn);
 
                 blogList.appendChild(card);
             });
