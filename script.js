@@ -1,3 +1,12 @@
+// Protect Dashboard and Create Blog Page
+const isPrivatePage =
+    document.getElementById("blogList") ||
+    document.getElementById("blogForm");
+
+if (isPrivatePage && !localStorage.getItem("token")) {
+    alert("Please login first!");
+    window.location.href = "login.html";
+}
 const registerForm = document.querySelector("#registerForm");
 
 if (registerForm) {
@@ -9,7 +18,7 @@ if (registerForm) {
         const password = document.querySelector("#regPassword").value;
 
         try {
-            const response = await fetch("http://localhost:5000/api/register", {
+            const response = await fetch("http://localhost:5001/api/register", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -40,7 +49,7 @@ if (loginForm) {
 
         try {
             console.log("Login button clicked");
-            const response = await fetch("http://localhost:5000/api/login", {
+            const response = await fetch("http://localhost:5001/api/login", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -52,9 +61,12 @@ if (loginForm) {
             alert(result.message);
 
             if (response.ok) {
-                localStorage.setItem("userName", result.name);
-                window.location.href = "dashboard.html";
-            }
+    localStorage.setItem("token", result.token);
+    localStorage.setItem("userName", result.name);
+    localStorage.setItem("userId", result.userId);
+
+    window.location.href = "dashboard.html";
+}
         } catch (error) {
             alert("Backend connection failed!");
         }
@@ -71,11 +83,12 @@ if (blogForm) {
         const author = localStorage.getItem("userName") || "Guest";
 
         try {
-            const response = await fetch("http://localhost:5000/api/blogs", {
+            const response = await fetch("http://localhost:5001/api/blogs", {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json"
-                },
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + localStorage.getItem("token")
+},
                 body: JSON.stringify({ title, content, author })
             });
 
@@ -95,9 +108,12 @@ const blogList = document.getElementById("blogList");
 if (blogList) {
     async function loadBlogs() {
         try {
-            const response = await fetch("http://localhost:5001/api/blogs");
-            const result = await response.json();
-
+         const response = await fetch("http://localhost:5001/api/blogs", {
+    headers: {
+        "Authorization": "Bearer " + localStorage.getItem("token")
+    }
+});
+const result = await response.json();
             blogList.innerHTML = "";
 
             if (!result.blogs || result.blogs.length === 0) {
@@ -133,7 +149,10 @@ if (blogList) {
                         `http://localhost:5001/api/blogs/${blog._id}`,
                         {
                             method: "PUT",
-                            headers: { "Content-Type": "application/json" },
+                            headers: {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + localStorage.getItem("token")
+},
                             body: JSON.stringify({
                                 title: newTitle,
                                 content: newContent
@@ -155,7 +174,12 @@ if (blogList) {
 
                     const response = await fetch(
                         `http://localhost:5001/api/blogs/${blog._id}`,
-                        { method: "DELETE" }
+                        {
+    method: "DELETE",
+    headers: {
+        "Authorization": "Bearer " + localStorage.getItem("token")
+    }
+}
                     );
 
                     const result = await response.json();
@@ -178,4 +202,45 @@ if (blogList) {
     }
 
     loadBlogs();
+}
+const logoutBtn = document.getElementById("logoutBtn");
+
+if (logoutBtn) {
+    logoutBtn.addEventListener("click", function() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("userName");
+        localStorage.removeItem("userId");
+
+        alert("Logged out successfully!");
+        window.location.href = "login.html";
+    });
+}
+const profileName = document.getElementById("profileName");
+const profileEmail = document.getElementById("profileEmail");
+
+if (profileName && profileEmail) {
+    async function loadProfile() {
+        try {
+            const response = await fetch("http://localhost:5001/api/profile", {
+                headers: {
+                    "Authorization": "Bearer " + localStorage.getItem("token")
+                }
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                profileName.textContent = "Name: " + result.user.name;
+                profileEmail.textContent = "Email: " + result.user.email;
+            } else {
+                alert("Please login again.");
+                localStorage.clear();
+                window.location.href = "login.html";
+            }
+        } catch (error) {
+            alert("Unable to load profile.");
+        }
+    }
+
+    loadProfile();
 }

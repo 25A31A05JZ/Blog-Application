@@ -3,7 +3,7 @@ const cors = require("cors");
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 require("dotenv").config();
-
+ const jwt = require("jsonwebtoken");
 const User = require("./User");
 const Blog = require("./Blog");
 
@@ -13,7 +13,29 @@ const PORT = 5001;
 // Middleware
 app.use(cors());
 app.use(express.json());
+// JWT Authentication Middleware
+function verifyToken(req, res, next) {
+    const authHeader = req.headers["authorization"];
 
+    const token = authHeader && authHeader.split(" ")[1];
+
+    if (!token) {
+        return res.status(401).json({
+            message: "Access denied. Please login first."
+        });
+    }
+
+    jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
+        if (err) {
+            return res.status(403).json({
+                message: "Invalid or expired token."
+            });
+        }
+
+        req.user = decoded;
+        next();
+    });
+}
 // MongoDB Connection
 mongoose.connect(process.env.MONGODB_URI)
     .then(() => console.log("MongoDB Connected Successfully!"))
@@ -62,23 +84,33 @@ app.post("/api/register", async (req, res) => {
         });
     }
 });
-
-// User Login
+// User Login with JWT Authentication
 app.post("/api/login", async (req, res) => {
     try {
         const { email, password } = req.body;
 
         const user = await User.findOne({ email });
-console.log("Login request received:", email);
+
         if (!user || !(await bcrypt.compare(password, user.password))) {
             return res.status(401).json({
                 message: "Invalid email or password"
             });
         }
 
+        const token = jwt.sign(
+            {
+                userId: user._id,
+                email: user.email
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
         res.json({
             message: "Login successful!",
-            name: user.name
+            token: token,
+            name: user.name,
+            userId: user._id
         });
 
     } catch (error) {
@@ -89,8 +121,8 @@ console.log("Login request received:", email);
     }
 });
 
-// Create Blog
-app.post("/api/blogs", async (req, res) => {
+// Create Blog with JWT Authentication
+app.post("/api/blogs", verifyToken, async (req, res) => {
     try {
         const { title, content, author } = req.body;
 
@@ -103,9 +135,10 @@ app.post("/api/blogs", async (req, res) => {
         const newBlog = await Blog.create({
             title,
             content,
-            author: author || "Guest"
+            author: author || "Guest",
+            userId: req.user.userId
         });
-
+ console.log("SAVED BLOG USER ID:", newBlog.userId);
         res.status(201).json({
             message: "Blog created successfully!",
             blog: newBlog
@@ -118,15 +151,12 @@ app.post("/api/blogs", async (req, res) => {
         });
     }
 });
-
-// Get All Blogs
-app.get("/api/blogs", async (req, res) => {
+// Get Logged-in User's Blogs
+app.get("/api/blogs", verifyToken, async (req, res) => {
     try {
-        console.log("Database status:", mongoose.connection.readyState);
-
-        const blogs = await Blog.find().sort({ createdAt: -1 });
-
-        console.log("Blogs found:", blogs.length);
+        const blogs = await Blog.find({
+            userId: req.user.userId
+        }).sort({ createdAt: -1 });
 
         res.status(200).json({
             message: "Blogs fetched successfully!",
@@ -136,12 +166,11 @@ app.get("/api/blogs", async (req, res) => {
     } catch (error) {
         console.error("Fetch Blogs Error:", error.message);
         res.status(500).json({
-            message: "Unable to fetch blogs",
-            error: error.message
+            message: "Unable to fetch blogs"
         });
     }
 });
-
+console.log("PROFILE ROUTE LOADED");
 // Get Individual Blog
 app.get("/api/blogs/:id", async (req, res) => {
     try {
@@ -164,19 +193,22 @@ app.get("/api/blogs/:id", async (req, res) => {
 });
 console.log("UPDATE ROUTE LOADED");
 // Update Blog
-app.put("/api/blogs/:id", async (req, res) => {
+app.put("/api/blogs/:id", verifyToken, async (req, res) => {
     try {
         const { title, content } = req.body;
 
-        const updatedBlog = await Blog.findByIdAndUpdate(
-            req.params.id,
+        const updatedBlog = await Blog.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                userId: req.user.userId
+            },
             { title, content },
             { new: true, runValidators: true }
         );
 
         if (!updatedBlog) {
             return res.status(404).json({
-                message: "Blog not found"
+                message: "Blog not found or unauthorized"
             });
         }
 
@@ -193,13 +225,16 @@ app.put("/api/blogs/:id", async (req, res) => {
     }
 });
 // Delete Blog
-app.delete("/api/blogs/:id", async (req, res) => {
+app.delete("/api/blogs/:id", verifyToken, async (req, res) => {
     try {
-        const deletedBlog = await Blog.findByIdAndDelete(req.params.id);
+        const deletedBlog = await Blog.findOneAndDelete({
+            _id: req.params.id,
+            userId: req.user.userId
+        });
 
         if (!deletedBlog) {
             return res.status(404).json({
-                message: "Blog not found"
+                message: "Blog not found or unauthorized"
             });
         }
 
@@ -215,6 +250,31 @@ app.delete("/api/blogs/:id", async (req, res) => {
         });
     }
 });
+// Get Logged-in User Profile
+app.get("/api/profile", verifyToken, async (req, res) => {
+    try {
+        const user = await User.findById(req.user.userId)
+            .select("-password");
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        res.json({
+            message: "Profile fetched successfully!",
+            user: user
+        });
+
+    } catch (error) {
+        console.error("Profile Error:", error);
+        res.status(500).json({
+            message: "Unable to fetch profile"
+        });
+    }
+});
+
 // Start Server
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
