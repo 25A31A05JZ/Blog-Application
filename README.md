@@ -1,81 +1,117 @@
-# 📝 Blog Application
+📝 Blog Application
 
-A full-stack Blog Application developed as part of the Codomax Digital Solutions Internship, featuring user authentication and blog management.
+A Full Stack Blog Application developed as part of the Codomax Digital Solutions Internship using HTML, CSS, JavaScript, Node.js, Express.js, and MongoDB.
 
-## 🚀 Project Overview
+🚀 Project Overview
 
-This project allows users to register, log in, create blog posts, and view published blogs through a simple and user-friendly interface.
+The Blog Application allows users to register, securely log in, create and manage blog posts, and view their published blogs through a user-friendly interface.
 
-## ✨ Features
+✨ Features
 
-- User Registration
-- User Login
-- Create Blog Posts
-- View All Blogs
-- Frontend and Backend Integration
-- REST API Development
+- User Registration and Login
+- JWT-based Authentication
+- Secure Protected Dashboard
+- Create and Publish Blog Posts
+- View User-Specific Blogs
+- Edit and Delete Blog Posts
+- User Profile Management
+- Logout Functionality
+- Responsive User Interface
+- REST API Integration
 
-## 🛠️ Technologies Used
+🛠️ Technologies Used
 
-**Frontend**
+Frontend
+
 - HTML5
 - CSS3
 - JavaScript
 
-**Backend**
+Backend
+
 - Node.js
 - Express.js
 - REST APIs
+- JSON Web Token (JWT)
 
-## 📂 Project Structure
+Database
 
-- `index.html` – Home Page
-- `register.html` – User Registration
-- `login.html` – User Login
-- `dashboard.html` – Blog Dashboard
-- `create-blog.html` – Create Blog Page
-- `style.css` – Styling
-- `script.js` – Frontend Functionality
-- `server.js` – Backend Server
-- `package.json` – Project Dependencies
+- MongoDB
+- Mongoose
 
-## 🔌 API Endpoints
+📂 Project Structure
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/register` | Register User |
-| POST | `/api/login` | Login User |
-| POST | `/api/blogs` | Create Blog |
-| GET | `/api/blogs` | Get All Blogs |
+- "index.html" – Home Page
+- "register.html" – User Registration
+- "login.html" – User Login
+- "dashboard.html" – User Dashboard
+- "create-blog.html" – Create Blog Page
+- "style.css" – Application Styling
+- "script.js" – Frontend Functionality
+- "server.js" – Backend Server
+- "User.js" – User Database Model
+- "Blog.js" – Blog Database Model
+- "package.json" – Project Dependencies
 
-## ⚙️ How to Run
+🔌 API Endpoints
+
+Method| Endpoint| Description
+POST| "/api/register"| Register User
+POST| "/api/login"| User Login
+POST| "/api/blogs"| Create Blog
+GET| "/api/blogs"| Get Logged-in User's Blogs
+GET| "/api/blogs/:id"| Get Blog by ID
+PUT| "/api/blogs/:id"| Update Blog
+DELETE| "/api/blogs/:id"| Delete Blog
+GET| "/api/profile"| Get User Profile
+
+⚙️ How to Run
 
 1. Install Node.js.
-2. Clone or download this repository.
+
+2. Clone this repository.
+
 3. Open the project folder in VS Code.
+
 4. Install dependencies:
+   
+   "npm install"
 
-   `npm install`
+5. Create a ".env" file and configure:
+   
+   "MONGODB_URI=your_mongodb_connection_string"
+   
+   "JWT_SECRET=your_secret_key"
 
-5. Start the backend server:
+6. Start the backend server:
+   
+   "node server.js"
 
-   `node server.js`
+7. Start the frontend:
+   
+   "npx.cmd http-server . -p 5500"
 
-6. Open the frontend using Live Server.
+8. Open the application:
+   
+   "http://127.0.0.1:5500"
 
-7. Backend runs at `http://localhost:5000`.
+Backend URL: "http://localhost:5001"
 
-## 📚 Internship Modules
+📚 Internship Modules
 
-**Module 1 – Frontend Development**
-- Designed the Blog Application interface.
-- Implemented registration, login, and blog pages.
+- Module 1: Frontend Development
+- Module 2: Backend Development and REST APIs
+- Module 3: Database Integration
+- Module 4: Update and Delete Operations
+- Module 5: Authentication and Dashboard
+- Module 6: Final Project, UI Improvements and Deployment
 
-**Module 2 – Backend Development**
-- Set up Node.js and Express.js server.
-- Developed REST APIs.
-- Connected frontend with backend.
-
-## 👩‍💻 Developed By
+👩‍💻 Developed By
 
 B.Tech Computer Science and Engineering Student
+
+Internship: Codomax Digital Solutions
+
+---
+
+⭐ Thank you for visiting my project!
