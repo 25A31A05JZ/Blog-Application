@@ -18,7 +18,7 @@ if (registerForm) {
         const password = document.querySelector("#regPassword").value;
 
         try {
-            const response = await fetch("http://localhost:5001/api/register", {
+            const response = await fetch("https://blog-application-hb5b.onrender.com/api/register", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -49,7 +49,7 @@ if (loginForm) {
 
         try {
             console.log("Login button clicked");
-            const response = await fetch("http://localhost:5001/api/login", {
+            const response = await fetch("https://blog-application-hb5b.onrender.com/api/login", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -83,7 +83,7 @@ if (blogForm) {
         const author = localStorage.getItem("userName") || "Guest";
 
         try {
-            const response = await fetch("http://localhost:5001/api/blogs", {
+            const response = await fetch("https://blog-application-hb5b.onrender.com/api/blogs", {
                 method: "POST",
                 headers: {
     "Content-Type": "application/json",
@@ -108,7 +108,7 @@ const blogList = document.getElementById("blogList");
 if (blogList) {
     async function loadBlogs() {
         try {
-         const response = await fetch("http://localhost:5001/api/blogs", {
+         const response = await fetch("https://blog-application-hb5b.onrender.com/api/blogs", {
     headers: {
         "Authorization": "Bearer " + localStorage.getItem("token")
     }
@@ -146,7 +146,7 @@ const result = await response.json();
                     if (newContent === null || !newContent.trim()) return;
 
                     const response = await fetch(
-                        `http://localhost:5001/api/blogs/${blog._id}`,
+                        `https://blog-application-hb5b.onrender.com/api/blogs/${blog._id}`,
                         {
                             method: "PUT",
                             headers: {
@@ -173,7 +173,7 @@ const result = await response.json();
                     if (!confirm("Are you sure you want to delete this blog?")) return;
 
                     const response = await fetch(
-                        `http://localhost:5001/api/blogs/${blog._id}`,
+                        `https://blog-application-hb5b.onrender.com/api/blogs/${blog._id}`,
                         {
     method: "DELETE",
     headers: {
@@ -221,7 +221,7 @@ const profileEmail = document.getElementById("profileEmail");
 if (profileName && profileEmail) {
     async function loadProfile() {
         try {
-            const response = await fetch("http://localhost:5001/api/profile", {
+            const response = await fetch("https://blog-application-hb5b.onrender.com/api/profile", {
                 headers: {
                     "Authorization": "Bearer " + localStorage.getItem("token")
                 }
